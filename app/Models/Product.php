@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Product extends Model
 {
@@ -11,16 +12,26 @@ class Product extends Model
 
     protected $fillable = [
         'name',
-        'slug',
-        'sku',
-        'description',
         'price',
         'stock',
-        'is_active',
+        'sku',
+        'slug',
+        'description',
     ];
 
-    protected $casts = [
-        'price' => 'decimal:2',
-        'is_active' => 'boolean',
-    ];
+    // Auto-generate slug & SKU
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($product) {
+            if (empty($product->slug)) {
+                $product->slug = Str::slug($product->name) . '-' . uniqid();
+            }
+
+            if (empty($product->sku)) {
+                $product->sku = 'SKU-' . strtoupper(Str::random(8));
+            }
+        });
+    }
 }
